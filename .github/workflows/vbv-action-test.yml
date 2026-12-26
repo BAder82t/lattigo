@@ -1,0 +1,28 @@
+# Integration test of the VaultBytes Verify Action (https://github.com/BAder82t/verify-action), run on an unmodified
+# copy of Lattigo v6.2.0. It tests the Action. A red check here is expected, and it does not claim a defect in Lattigo.
+name: Verify Action integration test
+on:
+  push:
+    branches: [vbv-action-test]
+permissions:
+  contents: read
+jobs:
+  normal-scan:
+    name: Normal scan (expected red - results beyond tolerance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: BAder82t/verify-action@7bf1a6158985c97ebdd59fb686bba9f8c7c2f8be # PR 11, unreleased
+        with:
+          token: ${{ secrets.VBV_TOKEN }}
+          artifact-name: result-normal
+  limit-below-minimum:
+    name: 60-second limit (expected red - refused by the Action)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: BAder82t/verify-action@7bf1a6158985c97ebdd59fb686bba9f8c7c2f8be # PR 11, unreleased
+        with:
+          token: ${{ secrets.VBV_TOKEN }}
+          job-timeout-seconds: "60"
+          artifact-name: result-limit
